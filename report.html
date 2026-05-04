@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديم بلاغ - رصد الأمطار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1e56a0;
+            --danger-red: #d32f2f;
+            --text-dark: #1a4a7a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body { background-color: #ddd; display: flex; justify-content: center; min-height: 100vh; }
+
+        .app-container {
+            width: 100%; max-width: 400px; background: white; min-height: 100vh;
+            position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); padding-bottom: 90px;
+        }
+
+        .header-nav { display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #eee; }
+        .header-nav h1 { font-size: 1.2rem; color: var(--text-dark); flex-grow: 1; text-align: center; }
+        .back-btn { font-size: 1.5rem; color: var(--primary-blue); cursor: pointer; text-decoration: none; }
+
+        .report-image { width: 90%; height: 180px; margin: 15px auto; display: block; border-radius: 15px; object-fit: cover; }
+
+        .form-content { padding: 0 20px; }
+        .input-label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #333; margin-bottom: 10px; margin-top: 15px; }
+        .input-label i { color: var(--danger-red); }
+
+        .custom-input { width: 100%; padding: 12px; background: #f1f1f1; border: none; border-radius: 10px; outline: none; }
+
+        .level-row { display: flex; gap: 10px; align-items: center; position: relative; }
+        
+        .custom-select-wrapper { flex-grow: 1; position: relative; cursor: pointer; }
+        
+        .status-tag {
+            background: var(--danger-red); color: white; padding: 8px; 
+            border-radius: 20px; font-weight: bold; text-align: center; width: 100%;
+        }
+
+        .dropdown-icon { background: #f1f1f1; padding: 10px; border-radius: 10px; cursor: pointer; }
+
+        .options-list {
+            position: absolute; top: 110%; right: 0; width: 100%; background: white;
+            border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none; z-index: 10; overflow: hidden;
+        }
+        .option-item { padding: 10px; text-align: center; border-bottom: 1px solid #eee; cursor: pointer; }
+        .option-item:hover { background: #f8f9fa; }
+
+        .file-upload-box { background: #f1f1f1; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .upload-btn { background: #6c757d; color: white; padding: 4px 12px; border-radius: 6px; display: flex; gap: 5px; }
+
+        .action-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 12px; border-radius: 25px; border: none; font-weight: 700; cursor: pointer; }
+        .btn-send { background: linear-gradient(to bottom, #2b6cb0, #1e56a0); color: white; }
+        .btn-cancel { background: #f1f1f1; border: 1px solid #ddd; }
+
+        .nav-bar { position: absolute; bottom: 0; width: 100%; height: 75px; background: white; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #eee; }
+        .nav-item { color: #95a5a6; font-size: 1.5rem; text-decoration: none; }
+        .nav-item.active { color: var(--primary-blue); }
+        .main-nav-btn { width: 70px; height: 70px; background: var(--primary-blue); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 2rem; margin-top: -45px; border: 5px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header-nav">
+            <a href="index.html" class="back-btn"><i class="fas fa-chevron-right"></i></a>
+            <h1>تقديم بلاغ عن تجمع مائي</h1>
+        </div>
+
+        <img src="https://media.elwatannews.com/media/img/mediaarc/medium/4607196291734266548.jpg" class="report-image">
+
+        <div class="form-content">
+            <div class="input-label">
+    <i class="fas fa-map-marker-alt"></i>
+    <span>حدد موقع التجمع المائي</span>
+</div>
+<input type="text" class="custom-input" placeholder="اكتب اسم الشارع أو الحي هنا...">
+
+            <div class="input-label"><i class="fas fa-map-marker-alt"></i><span>حدد مستوى منسوب المياه</span></div>
+            <div class="level-row">
+                <div class="dropdown-icon" id="dropdownToggle"><i class="fas fa-caret-down"></i></div>
+                <div class="custom-select-wrapper" id="selectWrapper">
+                    <div class="status-tag" id="currentStatus">مرتفع</div>
+                    <div class="options-list" id="optionsList">
+                        <div class="option-item" onclick="updateStatus('مرتفع', '#d32f2f')">مرتفع</div>
+                        <div class="option-item" onclick="updateStatus('متوسط', '#f39c12')">متوسط</div>
+                        <div class="option-item" onclick="updateStatus('متدني', '#27ae60')">متدني</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-label"><i class="fas fa-camera"></i><span>رفع صورة التجمع المائي (اختياري)</span></div>
+            <input type="file" id="fileHidden" style="display: none;" accept="image/*" multiple>
+            <div class="file-upload-box" onclick="document.getElementById('fileHidden').click()">
+                <div class="upload-btn"><i class="fas fa-paperclip"></i><span>إختيار ملف...</span></div>
+                <span id="fileCount">...</span>
+            </div>
+
+            <input type="text" class="custom-input" style="margin-top: 15px;" placeholder="ملاحظات أخرى">
+            
+            <div class="action-buttons">
+                <button class="btn btn-send">إرسال البلاغ</button>
+                <button class="btn btn-cancel">إلغاء</button>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i></a>
+            <a href="map.html" class="nav-item"><i class="fas fa-map-marked-alt"></i></a>
+            <a href="index.html" class="main-nav-btn"><i class="fas fa-cloud-showers-heavy"></i></a>
+            <a href="chat.html" class="nav-item active"><i class="fas fa-comment-dots"></i></a>
+            <a href="signupp.html" class="nav-item"><i class="fas fa-user-plus"></i></a>
+        </nav>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileHidden');
+        fileInput.onchange = e => {
+            const count = e.target.files.length;
+            document.getElementById('fileCount').innerText = count > 0 ? `تم اختيار ${count} ملفات` : "...";
+        };
+
+        const toggle = document.getElementById('dropdownToggle');
+        const list = document.getElementById('optionsList');
+        
+        const toggleMenu = () => list.style.display = list.style.display === 'block' ? 'none' : 'block';
+        toggle.onclick = toggleMenu;
+        document.getElementById('selectWrapper').onclick = toggleMenu;
+
+        function updateStatus(text, color) {
+            const statusTag = document.getElementById('currentStatus');
+            statusTag.innerText = text;
+            statusTag.style.backgroundColor = color;
+            list.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.level-row')) {
+                list.style.display = 'none';
+            }
+        }
+const sendBtn = document.querySelector('.btn-send');
+
+sendBtn.addEventListener('click', function() {
+    alert("تم إرسال البلاغ بنجاح! شكراً لمساهمتك.");
+    
+});
+    </script>
+</body>
+</html>

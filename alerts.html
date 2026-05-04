@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنبيه طارئ - رصد الأمطار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1e56a0;
+            --danger-red: #d32f2f;
+            --bg-gray: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #ddd;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            padding-bottom: 90px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header h1 {
+            flex: 1;
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--danger-red);
+            font-weight: 700;
+        }
+
+        .back-btn {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            text-decoration: none;
+        }
+
+        .content {
+            padding: 15px 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .location-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .location-label i {
+            color: var(--danger-red);
+        }
+
+        .alert-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .warning-box {
+            background: #fdf2f2;
+            padding: 10px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-title {
+            color: #e67e22;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .warning-text {
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .safety-header {
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .actions-grid {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 15px 10px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+        }
+
+        .action-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .action-card i {
+            font-size: 2.2rem;
+            color: var(--primary-blue);
+        }
+
+        .action-card .icon-orange { color: #e67e22; }
+        .action-card .icon-blue-light { color: #3498db; }
+
+        .action-card span {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.3;
+        }
+
+        .confirm-btn-link {
+            text-decoration: none;
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: 10px;
+        }
+
+        .confirm-btn-box {
+            width: 100%;
+            padding: 15px;
+            background: #1e56a0;
+            color: white;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(30, 86, 160, 0.3);
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .confirm-btn-box:active {
+            transform: scale(0.98);
+            background: #153e75;
+        }
+
+        .nav-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 75px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item { color: #95a5a6; font-size: 1.5rem; text-decoration: none; }
+        .nav-item.active { color: var(--primary-blue); }
+
+        .main-nav-btn {
+            width: 70px; height: 70px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 2rem;
+            margin-top: -45px; border: 5px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="header">
+            <a href="index.html" class="back-btn"><i class="fas fa-chevron-right"></i></a>
+            <h1>تنبيه طارئ</h1>
+            <div style="width: 24px;"></div>
+        </header>
+
+        <div class="content">
+            <div class="location-label">
+                <span>منطقة الأمير فواز</span>
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+
+            <img src="https://vid.alarabiya.net/images/2013/11/16/af123b50-c38e-498d-8b71-7c1874de1b00/af123b50-c38e-498d-8b71-7c1874de1b00_16x9_1200x676.jpg?width=555" class="alert-image" alt="تجمع مياه">
+
+            <div class="warning-box">
+                 <span class="warning-text">تجمع مياه كبير في منطقة الأمير فواز</span>
+                 <span class="warning-title">: تحذير</span>
+            </div>
+
+            <h3 class="safety-header">: إجراءات السلامة</h3>
+
+            <div class="actions-grid">
+                <div class="action-card">
+                    <i class="fas fa-shield-alt icon-blue-light"></i>
+                    <span>اخلاء المنطقة</span>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-phone-volume"></i>
+                    <span>الاتصال بالطوارئ</span>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-exclamation-triangle icon-orange"></i>
+                    <span>تجنب اماكن تجمع الامطار</span>
+                </div>
+            </div>
+
+            <a href="index.html" class="confirm-btn-link">
+                <div class="confirm-btn-box">
+                    تأكيد إستلام التنبيه
+                </div>
+            </a>
+        </div>
+
+        <nav class="nav-bar">
+            <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i></a>
+            <a href="map.html" class="nav-item"><i class="fas fa-map-marked-alt"></i></a>
+            <a href="index.html" class="main-nav-btn"><i class="fas fa-cloud-showers-heavy"></i></a>
+            <a href="chat.html" class="nav-item"><i class="fas fa-comment-dots"></i></a>
+            <a href="signupp.html" class="nav-item"><i class="fas fa-user-plus"></i></a>
+        </nav>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إنارة تجمعات مياه الأمطار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1e56a0;
+            --danger-red: #d32f2f;
+            --bg-gray: #f4f7f6;
+            --card-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            padding-bottom: 80px; /* لمساحة شريط التنقل */
+        }
+
+        .header {
+            width: 100%;
+            height: 320px;
+            background-image: url(header.png); /* تأكد من اسم الصورة */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2); /* تغطية خفيفة لتوضيح النص */
+            z-index: 1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .menu-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            z-index: 3;
+        }
+
+        .alert-top-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            color: #ff3e3e;
+            z-index: 3;
+            cursor: pointer;
+            animation: glowing-red 1.5s infinite;
+            text-decoration: none;
+        }
+
+        @keyframes glowing-red {
+            0% { text-shadow: 0 0 5px #ff0000; transform: scale(1); }
+            50% { text-shadow: 0 0 20px #ff0000, 0 0 30px #ff3e3e; transform: scale(1.1); }
+            100% { text-shadow: 0 0 5px #ff0000; transform: scale(1); }
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.4;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .content-area {
+            padding: 20px;
+            margin-top: -30px; /* رفع البطاقات قليلاً فوق الهيدر */
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .water-level-text {
+            color: #333;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .status-btn {
+            background-color: var(--danger-red);
+            color: white;
+            padding: 8px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-row i {
+            color: var(--danger-red);
+            font-size: 1.2rem;
+        }
+
+        .alert-count {
+            color: var(--danger-red);
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .alert-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .alert-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .new-alert-label {
+            color: #4a90e2;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .warning-icon {
+            color: #f39c12;
+        }
+
+        .alert-body {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .location-alert-icon {
+            color: var(--danger-red);
+        }
+
+        .nav-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item {
+            color: #95a5a6;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+
+        .main-nav-btn {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2rem;
+            margin-top: -45px;
+            border: 5px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="header">
+            <a href="alerts.html" class="alert-top-btn">
+                <i class="fas fa-exclamation-circle"></i>
+            </a>
+            
+            <div class="menu-btn"><i class="fas fa-bars"></i></div>
+            <div class="header-content">
+                <h1>مرحباً بك في نظام<br>إدارة تجمعات مياه الأمطار</h1>
+            </div>
+        </header>
+
+        <div class="content-area">
+            
+            <div class="card">
+                <span class="water-level-text">مستوى المياه الحالي</span>
+                <div class="status-btn">مرتفع</div>
+            </div>
+
+            <div class="card">
+                <div class="info-row">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span class="water-level-text">الطرق المغلقة</span>
+                </div>
+                <span class="alert-count">5</span>
+            </div>
+
+            <div class="card alert-card">
+                <div class="alert-header">
+                    <span class="new-alert-label">تنبيه جديد</span>
+                    <i class="fas fa-exclamation-triangle warning-icon"></i>
+                </div>
+                <div class="alert-body">
+                    <span style="font-size: 0.95rem;">تجمع مائي مرتفع في حي الأمير فواز</span>
+                    <i class="fas fa-map-pin location-alert-icon"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <nav class="nav-bar">
+            <a href="notifications.html" class="nav-item" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <a href="map.html" class="nav-item" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-map-marked-alt"></i>
+            </a>
+
+            <a href="index.html" class="main-nav-btn" style="color: white; text-decoration: none;">
+                <i class="fas fa-cloud-showers-heavy"></i>
+            </a>
+
+            <a href="report.html" class="nav-item" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-comment-dots"></i>
+            </a>
+
+            <a href="signupp.html" class="nav-item" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-user-plus"></i>
+            </a>
+        </nav>
+    </div>
+</body>
+</html>

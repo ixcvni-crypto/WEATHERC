@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخريطة - رصد الأمطار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        :root {
+            --primary-blue: #1e56a0;
+            --warning-orange: #f39c12;
+            --danger-red: #d32f2f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body { background-color: #ddd; display: flex; justify-content: center; min-height: 100vh; }
+
+        .app-container {
+            width: 100%; max-width: 400px; background: white; height: 100vh;
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        #map { width: 100%; height: 100%; z-index: 1; }
+
+        .alert-banner {
+            position: absolute; top: 40px; left: 5%; width: 90%;
+            background: rgba(243, 156, 18, 0.95); color: white;
+            padding: 12px 15px; border-radius: 12px; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .map-filters {
+            position: absolute; bottom: 90px; left: 5%; width: 90%;
+            background: white; height: 50px; border-radius: 12px;
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 5px;
+        }
+
+        .filter-tab {
+            flex: 1; text-align: center; text-decoration: none; color: #333;
+            font-weight: 700; font-size: 0.85rem; padding: 8px; transition: 0.3s;
+        }
+
+        .filter-tab.active {
+            background: var(--primary-blue); color: white; border-radius: 8px;
+        }
+
+        .nav-bar {
+            position: absolute; bottom: 0; width: 100%; height: 75px;
+            background: white; display: flex; justify-content: space-around;
+            align-items: center; border-top: 1px solid #eee; z-index: 1001;
+        }
+
+        .nav-item { color: #95a5a6; font-size: 1.5rem; text-decoration: none; }
+        .nav-item.active { color: var(--primary-blue); }
+
+        .main-nav-btn {
+            width: 70px; height: 70px; background: var(--primary-blue);
+            border-radius: 50%; display: flex; justify-content: center;
+            align-items: center; color: white; font-size: 2rem;
+            margin-top: -45px; border: 5px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="alert-banner">
+            <h4><i class="fas fa-exclamation-triangle"></i> تنبيه عاجل:</h4>
+            <p style="font-size: 0.8rem;">تجمعات مياه مرتفعة في حي الأمير فواز.</p>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="map-filters">
+            <a href="report.html" class="filter-tab">البلاغات</a>
+            <a href="map.html" class="filter-tab active">الخريطة</a>
+            <a href="notifications.html" class="filter-tab">التنبيهات</a>
+        </div>
+
+        <nav class="nav-bar">
+            <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i></a>
+            <a href="map.html" class="nav-item active"><i class="fas fa-map-marked-alt"></i></a>
+            <a href="index.html" class="main-nav-btn"><i class="fas fa-cloud-showers-heavy"></i></a>
+            <a href="report.html" class="nav-item"><i class="fas fa-comment-dots"></i></a>
+            <a href="signupp.html" class="nav-item"><i class="fas fa-user-plus"></i></a>
+        </nav>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map', { zoomControl: false }).setView([21.4858, 39.1925], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        L.marker([21.5050, 39.1800]).addTo(map).bindPopup("تجمع كبير").openPopup();
+        L.marker([21.4700, 39.2100]).addTo(map).bindPopup("تجمع متوسط");
+    </script>
+</body>
+</html>
